@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Kosztów Eksploatacji Samochodu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* === DESIGN TOKENS === */
+:root, [data-theme="light"] {
+  --color-bg: #f7f6f2;
+  --color-surface: #f9f8f5;
+  --color-surface-2: #fbfbf9;
+  --color-surface-offset: #f3f0ec;
+  --color-surface-offset-2: #edeae5;
+  --color-surface-dynamic: #e6e4df;
+  --color-divider: #dcd9d5;
+  --color-border: #d4d1ca;
+  --color-text: #28251d;
+  --color-text-muted: #7a7974;
+  --color-text-faint: #bab9b4;
+  --color-text-inverse: #f9f8f4;
+  --color-primary: #01696f;
+  --color-primary-hover: #0c4e54;
+  --color-primary-active: #0f3638;
+  --color-primary-highlight: #cedcd8;
+  --color-success: #437a22;
+  --color-success-hover: #2e5c10;
+  --color-success-highlight: #d4dfcc;
+  --color-orange: #da7101;
+  --color-orange-highlight: #e7d7c4;
+  --color-blue: #006494;
+  --color-blue-highlight: #c6d8e4;
+  --color-error: #a12c7b;
+  --color-error-highlight: #e0ced7;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px oklch(0.2 0.01 80 / 0.06);
+  --shadow-md: 0 4px 12px oklch(0.2 0.01 80 / 0.08);
+  --shadow-lg: 0 12px 32px oklch(0.2 0.01 80 / 0.12);
+  --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+  --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem;
+  --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+  --space-16: 4rem;
+  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+  --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+  --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+  --font-body: 'Inter', sans-serif;
+  --font-display: 'Instrument Serif', Georgia, serif;
+}
+
+[data-theme="dark"] {
+  --color-bg: #171614;
+  --color-surface: #1c1b19;
+  --color-surface-2: #201f1d;
+  --color-surface-offset: #1d1c1a;
+  --color-surface-offset-2: #22211f;
+  --color-surface-dynamic: #2d2c2a;
+  --color-divider: #262523;
+  --color-border: #393836;
+  --color-text: #cdccca;
+  --color-text-muted: #797876;
+  --color-text-faint: #5a5957;
+  --color-text-inverse: #2b2a28;
+  --color-primary: #4f98a3;
+  --color-primary-hover: #227f8b;
+  --color-primary-active: #1a626b;
+  --color-primary-highlight: #313b3b;
+  --color-success: #6daa45;
+  --color-success-highlight: #3a4435;
+  --color-orange: #fdab43;
+  --color-orange-highlight: #564b3e;
+  --color-blue: #5591c7;
+  --color-blue-highlight: #3a4550;
+  --color-error: #d163a7;
+  --color-error-highlight: #4c3d46;
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.2);
+  --shadow-md: 0 4px 12px oklch(0 0 0 / 0.3);
+  --shadow-lg: 0 12px 32px oklch(0 0 0 / 0.4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --color-bg: #171614; --color-surface: #1c1b19; --color-surface-2: #201f1d;
+    --color-surface-offset: #1d1c1a; --color-border: #393836;
+    --color-text: #cdccca; --color-text-muted: #797876;
+    --color-primary: #4f98a3; --color-primary-hover: #227f8b;
+    --color-success: #6daa45; --color-orange: #fdab43;
+  }
+}
+
+/* === BASE === */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+body { min-height: 100dvh; font-family: var(--font-body); font-size: var(--text-base); color: var(--color-text); background: var(--color-bg); line-height: 1.6; }
+img { display: block; max-width: 100%; }
+button { cursor: pointer; background: none; border: none; font: inherit; color: inherit; }
+input, select { font: inherit; color: inherit; }
+h1,h2,h3,h4 { line-height: 1.2; text-wrap: balance; }
+::selection { background: oklch(from var(--color-primary) l c h / 0.2); }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: var(--radius-sm); }
+
+/* === LAYOUT === */
+.app-header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-divider);
+  padding: var(--space-3) var(--space-6);
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: var(--shadow-sm);
+}
+.logo { display: flex; align-items: center; gap: var(--space-3); }
+.logo-icon { width: 32px; height: 32px; flex-shrink: 0; }
+.logo-text { font-family: var(--font-display); font-size: var(--text-lg); color: var(--color-text); }
+.logo-text span { color: var(--color-primary); }
+
+.theme-btn {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-text-muted);
+  transition: background var(--transition), color var(--transition);
+}
+.theme-btn:hover { background: var(--color-surface-offset); color: var(--color-text); }
+
+.main-layout {
+  max-width: 1100px; margin: 0 auto;
+  padding: var(--space-8) var(--space-6) var(--space-16);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+}
+
+@media (max-width: 768px) {
+  .main-layout { grid-template-columns: 1fr; padding: var(--space-4); gap: var(--space-4); }
+  .results-panel { grid-column: 1; }
+}
+
+/* === CARDS === */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+}
+.card-title {
+  font-size: var(--text-base); font-weight: 600;
+  color: var(--color-text); margin-bottom: var(--space-5);
+  display: flex; align-items: center; gap: var(--space-2);
+}
+.card-title svg { width: 18px; height: 18px; color: var(--color-primary); flex-shrink: 0; }
+
+/* === TYPE SELECTOR === */
+.type-selector {
+  display: flex; gap: var(--space-2); margin-bottom: var(--space-6);
+  background: var(--color-surface-offset);
+  border-radius: var(--radius-lg);
+  padding: var(--space-1);
+}
+.type-btn {
+  flex: 1; padding: var(--space-2) var(--space-3);
+  border-radius: calc(var(--radius-lg) - var(--space-1));
+  font-size: var(--text-sm); font-weight: 500;
+  color: var(--color-text-muted);
+  transition: all var(--transition);
+  text-align: center;
+}
+.type-btn:hover { color: var(--color-text); background: color-mix(in oklch, var(--color-surface-offset) 40%, var(--color-surface)); }
+.type-btn.active {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+.type-btn.active.ice { color: var(--color-orange); }
+.type-btn.active.hybrid { color: var(--color-success); }
+.type-btn.active.ev { color: var(--color-blue); }
+
+/* === FORM === */
+.form-group { margin-bottom: var(--space-4); }
+.form-label {
+  display: flex; align-items: center; gap: var(--space-2);
+  font-size: var(--text-sm); font-weight: 500;
+  color: var(--color-text-muted); margin-bottom: var(--space-2);
+}
+.form-label .hint {
+  font-size: var(--text-xs); color: var(--color-text-faint); margin-left: auto; font-weight: 400;
+}
+.input-wrap {
+  position: relative; display: flex; align-items: center;
+}
+.input-wrap input, .input-wrap select {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  padding-right: calc(var(--space-4) + 4rem);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  color: var(--color-text);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.input-wrap input:focus, .input-wrap select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px oklch(from var(--color-primary) l c h / 0.12);
+}
+.input-unit {
+  position: absolute; right: var(--space-4);
+  font-size: var(--text-xs); color: var(--color-text-faint);
+  pointer-events: none; font-weight: 500; white-space: nowrap;
+}
+.input-wrap select { padding-right: 2.5rem; appearance: none; cursor: pointer; }
+.select-arrow {
+  position: absolute; right: var(--space-3);
+  pointer-events: none; color: var(--color-text-faint);
+}
+
+.form-section {
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.3s ease;
+}
+.form-section.hidden { max-height: 0 !important; opacity: 0; pointer-events: none; }
+.form-section.visible { max-height: 600px; opacity: 1; }
+
+.section-divider {
+  height: 1px; background: var(--color-divider);
+  margin: var(--space-5) 0;
+}
+.section-subtitle {
+  font-size: var(--text-xs); font-weight: 600; color: var(--color-text-faint);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: var(--space-4);
+}
+
+/* === CALC BUTTON === */
+.calc-btn {
+  width: 100%; padding: var(--space-4);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-base); font-weight: 600;
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+  box-shadow: 0 2px 8px oklch(from var(--color-primary) l c h / 0.25);
+  margin-top: var(--space-2);
+}
+.calc-btn:hover { background: var(--color-primary-hover); box-shadow: var(--shadow-md); }
+.calc-btn:active { transform: scale(0.99); }
+
+/* === RESULTS PANEL === */
+.results-panel { grid-column: 2; }
+@media (max-width: 768px) { .results-panel { grid-column: 1; } }
+
+.empty-state {
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; padding: var(--space-16) var(--space-8);
+  color: var(--color-text-muted);
+}
+.empty-state svg { width: 48px; height: 48px; color: var(--color-text-faint); margin-bottom: var(--space-4); }
+.empty-state h3 { font-size: var(--text-lg); color: var(--color-text); margin-bottom: var(--space-2); }
+.empty-state p { font-size: var(--text-sm); max-width: 30ch; }
+
+.results-content { display: none; }
+.results-content.visible { display: block; }
+
+/* === KPI CARDS === */
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-bottom: var(--space-5); }
+.kpi-card {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+}
+.kpi-label { font-size: var(--text-xs); color: var(--color-text-muted); font-weight: 500; margin-bottom: var(--space-1); text-transform: uppercase; letter-spacing: 0.05em; }
+.kpi-value { font-size: var(--text-xl); font-weight: 700; color: var(--color-text); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.kpi-unit { font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-1); }
+
+/* === BREAKDOWN TABLE === */
+.breakdown {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden; margin-bottom: var(--space-5);
+}
+.breakdown-row {
+  display: flex; align-items: center;
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--color-divider);
+  font-size: var(--text-sm);
+  transition: background var(--transition);
+}
+.breakdown-row:last-child { border-bottom: none; }
+.breakdown-row:hover { background: var(--color-surface-offset); }
+.breakdown-dot {
+  width: 8px; height: 8px; border-radius: var(--radius-full);
+  margin-right: var(--space-3); flex-shrink: 0;
+}
+.breakdown-label { flex: 1; color: var(--color-text-muted); }
+.breakdown-amount { font-weight: 600; color: var(--color-text); font-variant-numeric: tabular-nums; }
+.breakdown-pct { font-size: var(--text-xs); color: var(--color-text-faint); margin-left: var(--space-3); width: 3.5em; text-align: right; }
+
+/* === CHART BAR === */
+.chart-container { margin-bottom: var(--space-5); }
+.chart-title { font-size: var(--text-xs); font-weight: 600; color: var(--color-text-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: var(--space-3); }
+.chart-bar-wrap { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); align-items: center; }
+.chart-bar-label { font-size: var(--text-xs); color: var(--color-text-muted); width: 7em; flex-shrink: 0; text-align: right; padding-right: var(--space-2); }
+.chart-bar-track { flex: 1; background: var(--color-surface-offset-2); border-radius: var(--radius-full); height: 10px; overflow: hidden; }
+.chart-bar-fill { height: 100%; border-radius: var(--radius-full); transition: width 0.7s cubic-bezier(0.16,1,0.3,1); }
+.chart-bar-val { font-size: var(--text-xs); color: var(--color-text-muted); width: 5em; text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+
+/* === ASSUMPTION BOX === */
+.assumptions {
+  background: var(--color-surface-offset);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-xs); color: var(--color-text-muted);
+  line-height: 1.7;
+}
+.assumptions b { color: var(--color-text); }
+
+/* === TYPE BADGE === */
+.type-badge {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: var(--space-5);
+}
+.type-badge.ice { background: var(--color-orange-highlight); color: var(--color-orange); }
+.type-badge.hybrid { background: var(--color-success-highlight); color: var(--color-success); }
+.type-badge.ev { background: var(--color-blue-highlight); color: var(--color-blue); }
+
+/* === FOOTER === */
+.app-footer {
+  text-align: center; padding: var(--space-6);
+  font-size: var(--text-xs); color: var(--color-text-faint);
+  border-top: 1px solid var(--color-divider);
+}
+
+/* === ANIMATIONS === */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: fadeSlideUp 0.35s cubic-bezier(0.16,1,0.3,1) both; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="logo">
+    <svg class="logo-icon" viewBox="0 0 32 32" fill="none" aria-label="Logo">
+      <rect x="2" y="18" width="28" height="10" rx="3" fill="currentColor" opacity="0.15"/>
+      <path d="M4 18 Q8 8 16 8 Q24 8 28 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="9" cy="23" r="3" stroke="currentColor" stroke-width="2" fill="none"/>
+      <circle cx="23" cy="23" r="3" stroke="currentColor" stroke-width="2" fill="none"/>
+      <path d="M16 8 L16 4 M13 5 L16 3 L19 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    </svg>
+    <span class="logo-text">Auto<span>Koszt</span></span>
+  </div>
+  <button class="theme-btn" data-theme-toggle aria-label="Przełącz motyw">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+  </button>
+</header>
+
+<main class="main-layout">
+
+  <!-- INPUT CARD -->
+  <div class="card">
+    <p class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+      Dane pojazdu
+    </p>
+
+    <!-- TYPE SELECTOR -->
+    <div class="type-selector">
+      <button class="type-btn active ice" data-type="ice" onclick="setType('ice')">⛽ Spalinowy</button>
+      <button class="type-btn hybrid" data-type="hybrid" onclick="setType('hybrid')">🔋 Hybryda</button>
+      <button class="type-btn ev" data-type="ev" onclick="setType('ev')">⚡ Elektryk</button>
+    </div>
+
+    <!-- COMMON FIELDS -->
+    <div class="form-group">
+      <label class="form-label" for="annual_km">Roczny przebieg <span class="hint">km/rok</span></label>
+      <div class="input-wrap">
+        <input type="number" id="annual_km" value="20000" min="1000" max="300000" step="1000">
+        <span class="input-unit">km/rok</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="leasing_entry_fee">Opłata wstępna (wkład własny)</label>
+      <div class="input-wrap">
+        <input type="number" id="leasing_entry_fee" value="15000">
+        <span class="input-unit">PLN</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="leasing_duration">Okres leasingu <span class="hint">w miesiącach</span></label>
+      <div class="input-wrap">
+        <input type="number" id="leasing_duration" value="36" min="12" max="96" step="12">
+        <span class="input-unit">lat</span>
+      </div>
+    </div>
+      <div class="form-group">
+        <label class="form-label" for="leasing_installment">Miesięczna rata leasingu</label>
+        <div class="input-wrap">
+          <input type="number" id="leasing_installment" value="2500" min="0" step="100">
+          <span class="input-unit">PLN</span>
+        </div>
+      </div>
+
+    <div class="form-group">
+      <label class="form-label" for="buyout_value">Wartość wykupu</label>
+      <div class="input-wrap">
+        <input type="number" id="buyout_value" value="15000">
+        <span class="input-unit">PLN</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="insurance">Ubezpieczenie OC+AC (roczne)</label>
+      <div class="input-wrap">
+        <input type="number" id="insurance" value="3000" min="0" step="100">
+        <span class="input-unit">PLN/rok</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="service">Serwis i konserwacja (roczna)</label>
+      <div class="input-wrap">
+        <input type="number" id="service" value="2000" min="0" step="100">
+        <span class="input-unit">PLN/rok</span>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ICE FIELDS -->
+    <div id="ice-fields" class="form-section visible">
+      <p class="section-subtitle">Parametry silnika spalinowego</p>
+      <div class="form-group">
+        <label class="form-label" for="fuel_consumption">Spalanie <span class="hint">l/100km</span></label>
+        <div class="input-wrap">
+          <input type="number" id="fuel_consumption" value="7.5" min="2" max="30" step="0.1">
+          <span class="input-unit">l/100km</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fuel_price">Cena paliwa</label>
+        <div class="input-wrap">
+          <input type="number" id="fuel_price" value="6.80" min="0.1" step="0.05">
+          <span class="input-unit">PLN/litr</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HYBRID FIELDS -->
+    <div id="hybrid-fields" class="form-section hidden">
+      <p class="section-subtitle">Parametry hybrydy</p>
+      <div class="form-group">
+        <label class="form-label" for="hybrid_fuel_consumption">Spalanie (tryb hybrydowy)</label>
+        <div class="input-wrap">
+          <input type="number" id="hybrid_fuel_consumption" value="4.5" min="1" max="20" step="0.1">
+          <span class="input-unit">l/100km</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="hybrid_fuel_price">Cena paliwa</label>
+        <div class="input-wrap">
+          <input type="number" id="hybrid_fuel_price" value="6.80" min="0.1" step="0.05">
+          <span class="input-unit">PLN/litr</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="battery_capacity_h">Pojemność baterii</label>
+        <div class="input-wrap">
+          <input type="number" id="battery_capacity_h" value="8.8" min="0.1" max="100" step="0.1">
+          <span class="input-unit">kWh</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="ev_range_h">Zasięg elektryczny</label>
+        <div class="input-wrap">
+          <input type="number" id="ev_range_h" value="45" min="10" max="200" step="5">
+          <span class="input-unit">km</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="electricity_price_h">Cena prądu <span class="hint">do ładowania</span></label>
+        <div class="input-wrap">
+          <input type="number" id="electricity_price_h" value="0.85" min="0.1" step="0.05">
+          <span class="input-unit">PLN/kWh</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="electric_share">% trasy na prądzie <span class="hint">szacunek</span></label>
+        <div class="input-wrap">
+          <input type="number" id="electric_share" value="40" min="0" max="100" step="5">
+          <span class="input-unit">%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EV FIELDS -->
+    <div id="ev-fields" class="form-section hidden">
+      <p class="section-subtitle">Parametry elektrycznego</p>
+      <div class="form-group">
+        <label class="form-label" for="energy_consumption">Zużycie energii</label>
+        <div class="input-wrap">
+          <input type="number" id="energy_consumption" value="18" min="5" max="50" step="0.5">
+          <span class="input-unit">kWh/100km</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="electricity_price">Cena prądu</label>
+        <div class="input-wrap">
+          <input type="number" id="electricity_price" value="0.85" min="0.1" step="0.05">
+          <span class="input-unit">PLN/kWh</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="battery_capacity">Pojemność baterii</label>
+        <div class="input-wrap">
+          <input type="number" id="battery_capacity" value="77" min="10" max="200" step="0.5">
+          <span class="input-unit">kWh</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="ev_range">Deklarowany zasięg WLTP</label>
+        <div class="input-wrap">
+          <input type="number" id="ev_range" value="450" min="50" max="1000" step="10">
+          <span class="input-unit">km</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">Oblicz koszty eksploatacji →</button>
+  </div>
+
+  <!-- RESULTS PANEL -->
+  <div class="results-panel">
+    <div class="card" style="min-height: 400px;">
+
+      <div class="empty-state" id="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 6v6l4 2"/>
+        </svg>
+        <h3>Gotowy do obliczeń</h3>
+        <p>Uzupełnij dane pojazdu i kliknij przycisk, aby zobaczyć szczegółową analizę kosztów.</p>
+      </div>
+
+      <div class="results-content" id="results-content">
+        <div id="type-badge-container"></div>
+
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="card-title" style="margin-bottom: var(--space-3);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>
+          </svg>
+          Rozkład kosztów rocznych
+        </div>
+
+        <div class="breakdown" id="breakdown-table"></div>
+
+        <div class="chart-container" id="chart-container">
+          <p class="chart-title">Proporcje składowych</p>
+          <div id="chart-bars"></div>
+        </div>
+
+        <div class="assumptions" id="assumptions-box"></div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<footer class="app-footer">AutoKoszt &mdash; kalkulator eksploatacji pojazdów. Wyniki są szacunkowe.
+</footer>
+
+<script>
+// === THEME TOGGLE ===
+(function(){
+  const t = document.querySelector('[data-theme-toggle]');
+  const r = document.documentElement;
+  let d = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+  r.setAttribute('data-theme', d);
+  updateIcon(d);
+  t && t.addEventListener('click', () => {
+    d = d === 'dark' ? 'light' : 'dark';
+    r.setAttribute('data-theme', d);
+    updateIcon(d);
+  });
+  function updateIcon(mode) {
+    if (!t) return;
+    t.innerHTML = mode === 'dark'
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    t.setAttribute('aria-label', 'Przełącz na motyw ' + (mode === 'dark' ? 'jasny' : 'ciemny'));
+  }
+})();
+
+// === STATE ===
+let currentType = 'ice';
+
+function setType(type) {
+  currentType = type;
+  document.querySelectorAll('.type-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.type === type);
+  });
+  const sections = { ice: 'ice-fields', hybrid: 'hybrid-fields', ev: 'ev-fields' };
+  Object.entries(sections).forEach(([t, id]) => {
+    const el = document.getElementById(id);
+    if (t === type) {
+      el.classList.remove('hidden');
+      el.classList.add('visible');
+      setTimeout(() => { el.style.maxHeight = el.scrollHeight + 'px'; }, 0);
+    } else {
+      el.classList.add('hidden');
+      el.classList.remove('visible');
+    }
+  });
+}
+
+// === CALCULATE ===
+function fmt(n, dec=0) {
+  return n.toLocaleString('pl-PL', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+function calculate() {
+  const annual_km = parseFloat(document.getElementById('annual_km').value) || 0;
+  const leasing_entry_fee = parseFloat(document.getElementById('leasing_entry_fee').value) || 0;
+  const leasing_duration = parseFloat(document.getElementById('leasing_duration').value) || 36;
+  const leasing_installment = parseFloat(document.getElementById('leasing_installment').value) || 0;
+  const buyout_value = parseFloat(document.getElementById('buyout_value').value) || 0;
+  const insurance = parseFloat(document.getElementById('insurance').value) || 0;
+  const service = parseFloat(document.getElementById('service').value) || 0;
+
+  const leasing_years = Math.max(leasing_duration / 12, 0.01);
+  const total_leasing_cost = leasing_entry_fee + (leasing_installment * leasing_duration) + buyout_value;
+  const depreciation_annual = total_leasing_cost / leasing_years;
+
+  let fuel_cost_annual = 0;
+  let energy_cost_annual = 0;
+  let energyLabel = '';
+  let assumptions = '';
+  let typeName = '';
+  let typeClass = '';
+  let typeEmoji = '';
+  let additionalInfo = '';
+
+  if (currentType === 'ice') {
+    typeName = 'Spalinowy'; typeClass = 'ice'; typeEmoji = '⛽';
+    const fc = parseFloat(document.getElementById('fuel_consumption').value) || 0;
+    const fp = parseFloat(document.getElementById('fuel_price').value) || 0;
+    fuel_cost_annual = (annual_km / 100) * fc * fp;
+    assumptions = `<b>Spalanie:</b> ${fc} l/100km &nbsp;|&nbsp; <b>Paliwo:</b> ${fmt(fp,2)} PLN/l<br>Koszt paliwa na 100 km: ${fmt(fc*fp,2)} PLN`;
+    additionalInfo = `${fmt(fc*fp,2)} PLN/100km`;
+  } else if (currentType === 'hybrid') {
+    typeName = 'Hybryda PHEV'; typeClass = 'hybrid'; typeEmoji = '🔋';
+    const hfc = parseFloat(document.getElementById('hybrid_fuel_consumption').value) || 0;
+    const hfp = parseFloat(document.getElementById('hybrid_fuel_price').value) || 0;
+    const bat_h = parseFloat(document.getElementById('battery_capacity_h').value) || 0;
+    const ev_range_h = parseFloat(document.getElementById('ev_range_h').value) || 1;
+    const ep_h = parseFloat(document.getElementById('electricity_price_h').value) || 0;
+    const elec_share = (parseFloat(document.getElementById('electric_share').value) || 0) / 100;
+
+    const km_electric = annual_km * elec_share;
+    const km_fuel = annual_km * (1 - elec_share);
+    const charges_needed = km_electric / ev_range_h;
+    energy_cost_annual = charges_needed * bat_h * ep_h;
+    fuel_cost_annual = (km_fuel / 100) * hfc * hfp;
+    const energy_per_100 = ev_range_h > 0 ? bat_h / ev_range_h : 0;
+    assumptions = `<b>Trasa na prądzie:</b> ${fmt(km_electric,0)} km (${fmt(elec_share*100,0)}%) &nbsp;|&nbsp; <b>Na paliwie:</b> ${fmt(km_fuel,0)} km<br>` +
+      `<b>Ładowania:</b> ~${fmt(charges_needed,0)} razy/rok (${fmt(bat_h,1)} kWh/ładowanie @ ${fmt(ep_h,2)} PLN/kWh)<br>` +
+      `<b>Spalanie hybrydowe:</b> ${hfc} l/100km &nbsp;|&nbsp; Zasięg elektryczny: ${ev_range_h} km &nbsp;|&nbsp; Zużycie el.: ${fmt(energy_per_100*10,2)} kWh/100km`;
+    additionalInfo = annual_km > 0 ? `${fmt((fuel_cost_annual + energy_cost_annual)/annual_km*100, 2)} PLN/100km` : '0,00 PLN/100km';
+  } else {
+    typeName = 'Elektryczny'; typeClass = 'ev'; typeEmoji = '⚡';
+    const ec = parseFloat(document.getElementById('energy_consumption').value) || 0;
+    const ep = parseFloat(document.getElementById('electricity_price').value) || 0;
+    const bat = parseFloat(document.getElementById('battery_capacity').value) || 0;
+    const range = parseFloat(document.getElementById('ev_range').value) || 1;
+    energy_cost_annual = (annual_km / 100) * ec * ep;
+    const charges_needed = annual_km / range;
+    const real_consumption = range > 0 ? bat / range * 100 : 0;
+    const consumption_note = (bat > 0 && range > 0 && Math.abs(ec - real_consumption) > 2)
+      ? ` <span style="color:var(--color-orange)">(⚠ z baterii/zasięgu wynika ~${fmt(real_consumption,1)} kWh/100km)</span>`
+      : '';
+    assumptions = `<b>Zużycie:</b> ${ec} kWh/100km${consumption_note} &nbsp;|&nbsp; <b>Prąd:</b> ${fmt(ep,2)} PLN/kWh<br>` +
+      `<b>Bateria:</b> ${bat} kWh &nbsp;|&nbsp; <b>Zasięg WLTP:</b> ${range} km<br>` +
+      `<b>Ładowania w roku:</b> ~${fmt(charges_needed,1)} razy &nbsp;|&nbsp; Koszt na 100 km: ${fmt(ec*ep,2)} PLN`;
+    additionalInfo = `${fmt(ec*ep,2)} PLN/100km`;
+  }
+
+  const total_energy = fuel_cost_annual + energy_cost_annual;
+  const total_annual = depreciation_annual + insurance + service + total_energy;
+  const per_km = annual_km > 0 ? total_annual / annual_km : 0;
+  const per_month = total_annual / 12;
+
+  // Show results
+  document.getElementById('empty-state').style.display = 'none';
+  const rc = document.getElementById('results-content');
+  rc.classList.add('visible');
+
+  // Badge
+  document.getElementById('type-badge-container').innerHTML =
+    `<span class="type-badge ${typeClass} animate-in">${typeEmoji} ${typeName}</span>`;
+
+  // KPIs
+  const fuel_per_100km = annual_km > 0 ? (total_energy / annual_km) * 100 : 0;
+  const annual_energy_share = total_annual > 0 ? (total_energy / total_annual) * 100 : 0;
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi-card animate-in">
+      <p class="kpi-label">Koszt roczny</p>
+      <p class="kpi-value">${fmt(total_annual)}</p>
+      <p class="kpi-unit">PLN / rok</p>
+    </div>
+    <div class="kpi-card animate-in" style="animation-delay:0.05s">
+      <p class="kpi-label">Koszt miesięczny</p>
+      <p class="kpi-value">${fmt(per_month)}</p>
+      <p class="kpi-unit">PLN / mies.</p>
+    </div>
+    <div class="kpi-card animate-in" style="animation-delay:0.1s">
+      <p class="kpi-label">Koszt na km</p>
+      <p class="kpi-value">${fmt(per_km,2)}</p>
+      <p class="kpi-unit">PLN / km</p>
+    </div>
+    <div class="kpi-card animate-in" style="animation-delay:0.15s">
+      <p class="kpi-label">${currentType === 'ice' ? 'Paliwo / 100 km' : currentType === 'ev' ? 'Energia / 100 km' : 'Napęd / 100 km'}</p>
+      <p class="kpi-value">${fmt(fuel_per_100km,2)}</p>
+      <p class="kpi-unit">PLN / 100 km</p>
+    </div>
+    <div class="kpi-card animate-in" style="animation-delay:0.2s">
+      <p class="kpi-label">Udział napędu</p>
+      <p class="kpi-value">${fmt(annual_energy_share,1)}%</p>
+      <p class="kpi-unit">w koszcie rocznym</p>
+    </div>
+  `;
+
+  // Breakdown
+  const items = [
+    { label: 'Koszt leasingu', value: depreciation_annual, color: '#da7101' },
+    { label: currentType === 'ice' ? 'Paliwo' : currentType === 'hybrid' ? 'Paliwo + prąd' : 'Energia elektryczna', value: total_energy, color: currentType === 'ev' ? '#006494' : currentType === 'hybrid' ? '#437a22' : '#da7101' },
+    { label: 'Ubezpieczenie', value: insurance, color: '#01696f' },
+    { label: 'Serwis', value: service, color: '#7a39bb' },
+  ].filter(i => i.value > 0);
+
+  const total = items.reduce((s, i) => s + i.value, 0);
+  const maxVal = Math.max(...items.map(i => i.value));
+
+  document.getElementById('breakdown-table').innerHTML = items.map(item => `
+    <div class="breakdown-row animate-in">
+      <span class="breakdown-dot" style="background:${item.color}"></span>
+      <span class="breakdown-label">${item.label}</span>
+      <span class="breakdown-amount">${fmt(item.value)} PLN</span>
+      <span class="breakdown-pct">${fmt(item.value/total*100,1)}%</span>
+    </div>
+  `).join('');
+
+  document.getElementById('chart-bars').innerHTML = items.map(item => `
+    <div class="chart-bar-wrap">
+      <span class="chart-bar-label">${item.label}</span>
+      <div class="chart-bar-track">
+        <div class="chart-bar-fill" style="width:0%; background:${item.color}" data-target="${item.value/maxVal*100}"></div>
+      </div>
+      <span class="chart-bar-val">${fmt(item.value/total*100,1)}%</span>
+    </div>
+  `).join('');
+
+  document.getElementById('assumptions-box').innerHTML =
+    `<b>Założenia obliczeniowe:</b><br>${assumptions}<br><br>` +
+    `Leasing: opłata wstępna ${fmt(leasing_entry_fee)} + ${leasing_duration} rat × ${fmt(leasing_installment)} + wykup ${fmt(buyout_value)} = <b>${fmt(total_leasing_cost)} PLN łącznie</b> → <b>${fmt(depreciation_annual)} PLN/rok</b>`;
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.chart-bar-fill').forEach(bar => {
+      bar.style.width = bar.dataset.target + '%';
+    });
+  }, 100);
+}
+
+// Trigger calculation on load with defaults
+window.addEventListener('load', () => {
+  setType('ice');
+  // slight delay so styles are applied
+  setTimeout(calculate, 200);
+});
+</script>
+</body>
+</html>
